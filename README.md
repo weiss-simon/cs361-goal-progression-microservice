@@ -111,37 +111,6 @@ A value above the total is valid and returns zero remaining and true. Invalid in
 
 Missing fields, invalid numbers, invalid JSON, and a non-object body return HTTP 400. A wrong POST path returns HTTP 404. GET returns HTTP 405. These responses also contain JSON error messages. Clients should check the HTTP status and field names rather than depend on exact error wording.
 
-### Sequence diagram
-
-```mermaid
-sequenceDiagram
-    participant C as Calling program
-    participant H as ProgressHandler
-    participant P as calculate_progress
-    C->>H: POST /progress with JSON amounts
-    activate H
-    H->>H: do_POST() reads and parses body
-    alt Invalid JSON or request format
-        H-->>C: send_json(400, error)
-    else JSON parsed
-        H->>P: calculate_progress(data)
-        activate P
-        P->>P: Validate amounts
-        alt Invalid fields or values
-            P-->>H: Raise ValueError
-            H-->>C: send_json(400, error)
-        else Valid amounts
-            P->>P: Calculate remaining and completion
-            P-->>H: Result dictionary
-            H-->>C: send_json(200, result)
-        end
-        deactivate P
-    end
-    deactivate H
-    C->>C: Parse JSON and display result or error
-```
-
-The handler and calculation function are parts of the same service process. The client is a separate process and communicates only through HTTP; it does not import the service code.
 
 ## Test the service
 
